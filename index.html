@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Trenzinho do Caipira</title>
+<meta name="description" content="Ouça a Tocata (O Trenzinho do Caipira), de Heitor Villa-Lobos, e veja o corpo da música se desenhar enquanto ela toca.">
+<meta name="theme-color" content="#0A0A0A">
+<meta property="og:title" content="O Trenzinho do Caipira">
+<meta property="og:description" content="A música de Villa-Lobos desenhada em ouro, enquanto toca.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23E6C878'/%3E%3Cpath d='M9.5 16.5V7.5l7-1.3v9' fill='none' stroke='%230A0A0A' stroke-width='1.6'/%3E%3Ccircle cx='7.7' cy='16.5' r='1.9'/%3E%3Ccircle cx='14.7' cy='15.2' r='1.9'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* CSS crítico: só o que aparece antes de rolar a página. O resto está em css/style.css. */
+@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(fonts/inter-400-700.woff2) format("woff2")}
+:root{
+  --preto:#0A0A0A;--branco:#FFFFFF;--texto:#F4F1EA;--corpo:#D8D2C4;
+  --dourado:#E3C377;--dourado-ativo:#E9CF85;--dourado-escuro:#6B5A33;--dourado-claro:#F5E08F;
+  --cinza-claro:#BDB7AC;--cinza:#8E887E;--linha:#2A2824;--cartao:#17150F;
+  --degrade:linear-gradient(90deg,#C4974A 0%,#E6C878 55%,#F5E08F 80%,#DDB868 100%);
+  --serifa:"Cormorant Garamond",Georgia,serif
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--preto);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--preto);color:var(--texto);font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,p,ol,ul,blockquote{margin:0}
+button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--dourado);outline-offset:3px;border-radius:4px}
+.traco{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.so-celular{display:none}
+.icone-botao{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* Player */
+.player{max-width:600px;margin:0 auto;padding:32px clamp(20px,4vw,32px) 40px;display:flex;flex-direction:column}
+.capa{align-self:center;width:100%;max-width:300px;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#1A1917;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.capa img{display:block;width:100%;height:100%;object-fit:cover}
+.capa-erro{height:100%;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;font-size:15px;line-height:1.5;color:var(--cinza-claro)}
+.capa-erro a{padding:8px;color:var(--dourado);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.aviso{align-self:center;margin-top:12px;font-size:13px;line-height:1.4;text-align:center;color:var(--dourado)}
+.faixa-info{margin-top:32px;min-width:0}
+.faixa-info h1{font-size:26px;font-weight:700;line-height:1.2;color:var(--branco)}
+.faixa-info p{margin-top:4px;font-size:15px;font-weight:500;line-height:1.3;color:var(--cinza-claro)}
+.faixa-info h1,.faixa-info p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Desenho da faixa: a imagem é máscara, a cor vem do fundo de cada camada */
+.painel{align-self:center;width:min(1040px,calc(100vw - 48px));margin-top:24px}
+.desenho-botao{display:block;width:100%;touch-action:manipulation}
+.desenho{display:block;position:relative;width:100%;aspect-ratio:1024/190}
+.camada{position:absolute;inset:0;-webkit-mask:var(--faixa) 0 0/100% 100% no-repeat;mask:var(--faixa) 0 0/100% 100% no-repeat}
+.fantasma{background:var(--branco);opacity:.13}
+.tocada{background:var(--degrade);clip-path:inset(0 98.25% 0 0)}
+.cabeca{position:absolute;top:6%;bottom:6%;left:1.75%;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--branco);box-shadow:0 0 10px rgba(245,224,143,.8)}
+.f1{--faixa:url(img/faixa1.webp)}
+.f2{--faixa:url(img/faixa2.webp)}
+.f3{--faixa:url(img/faixa3.webp)}
+.f4{--faixa:url(img/faixa4.webp)}
+.f5{--faixa:url(img/faixa5.webp)}
+.tempos{display:flex;justify-content:space-between;padding:8px 4px 0;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--cinza-claro)}
+.partes{list-style:none;padding:0;margin-top:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.partes li{border-top:2px solid var(--linha);padding-top:8px;font-size:10px;line-height:1.3;letter-spacing:.04em;text-transform:uppercase;hyphens:auto;overflow-wrap:break-word;color:var(--cinza)}
+.partes li.passou{border-color:var(--dourado-escuro)}
+.partes li.atual{border-color:var(--dourado);color:var(--dourado-ativo);font-weight:600}
+.partes span{display:block}
+
+/* Botões */
+.controles{display:flex;align-items:center;justify-content:center;gap:40px;margin-top:12px}
+.controles .pular{width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;color:var(--branco)}
+.tocar{border-radius:50%;background:var(--degrade);color:var(--preto);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tocar:focus-visible{border-radius:50%}
+.controles .tocar{width:68px;height:68px;box-shadow:0 10px 30px rgba(201,162,74,.25)}
+.tocar .i-pausar,.tocando .tocar .i-tocar{display:none}
+.tocando .tocar .i-pausar{display:block}
+.carregando .tocar svg{animation:pulsar 1s ease-in-out infinite alternate}
+@keyframes pulsar{to{opacity:.3}}
+.role{align-self:center;margin-top:28px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#A9A39A}
+.role svg{color:var(--dourado)}
+
+@media (max-width:767.98px){
+  .so-celular{display:flex}
+  .so-computador{display:none!important}
+  .player{padding:0 0 0}
+  .topo{align-items:center;justify-content:space-between;padding:8px 12px 0;color:var(--branco)}
+  .topo p{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dourado)}
+  .capa{width:calc(100% - 48px);margin-top:20px}
+  .faixa-info{margin-top:24px;padding:0 24px}
+  .faixa-info h1{font-size:22px;line-height:1.25}
+  .painel{width:100%;margin-top:16px;padding:0 16px}
+  .desenho{aspect-ratio:1024/252}
+  .tempos{padding:10px 8px 0}
+  .partes{margin-top:12px}
+  .partes li{letter-spacing:0;text-transform:none}
+  .acoes{justify-content:space-between;padding:20px 16px 0;color:var(--cinza-claro)}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){.carregando .tocar svg{animation:none;opacity:.5}}
+</style>
+<script src="js/main.js" defer></script>
+</head>
+<body>
+
+<main>
+<!-- 1. PLAYER -->
+<section class="player" aria-label="Player de música">
+  <div class="topo so-celular">
+    <a class="icone-botao" href="#origem" aria-label="Ir para o texto da peça"><svg class="traco" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
+    <p>Tocando agora</p>
+    <a class="icone-botao" href="#contato" aria-label="Ir para o contato da criadora"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></a>
+  </div>
+
+  <div class="capa" id="capa"><img src="img/capa.webp" width="600" height="600" alt="Foto da peça" fetchpriority="high"></div>
+  <p class="aviso" id="aviso" role="status" hidden></p>
+
+  <div class="faixa-info">
+    <h1>O Trenzinho do Caipira</h1>
+    <p>Heitor Villa-Lobos, Orquestra Sinfônica Brasileira</p>
+  </div>
+
+  <div class="painel">
+    <button type="button" class="desenho-botao" id="desenho" aria-label="Corpo da música: clique ou toque para ir a outro ponto desta faixa. As setas do teclado voltam ou avançam 5 segundos.">
+      <span class="desenho f1" data-desenho aria-hidden="true">
+        <span class="camada fantasma"></span>
+        <span class="camada tocada"></span>
+        <span class="cabeca"></span>
+      </span>
+    </button>
+    <div class="tempos"><span data-decorrido>0:00</span><span id="restante">-4:17</span></div>
+    <ol class="partes" id="partes" aria-label="Partes da música">
+      <li class="atual" aria-current="step"><span>01</span><span>Partida</span></li>
+      <li><span>02</span><span>Viagem</span></li>
+      <li><span>03</span><span>Melodia e contrastes</span></li>
+      <li><span>04</span><span>Desacele&shy;ração</span></li>
+      <li><span>05</span><span>Chegada</span></li>
+    </ol>
+  </div>
+
+  <div class="controles">
+    <button type="button" class="pular" id="voltar" aria-label="Trecho anterior"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h2.6v16H5zM20 4v16L8.6 12z"/></svg></button>
+    <button type="button" class="tocar" data-tocar aria-label="Tocar"><svg class="i-tocar" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg><svg class="i-pausar" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+    <button type="button" class="pular" id="avancar" aria-label="Próximo trecho"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 4H19v16h-2.6zM4 4v16l11.4-8z"/></svg></button>
+  </div>
+
+  <a class="role so-computador" href="#origem">Role para conhecer a peça<svg class="traco" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+
+  <div class="acoes so-celular">
+    <a class="icone-botao" href="#origem" aria-label="Sobre a peça"><svg class="traco" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l-2 2-4 1 2 4v10h14V10l2-4-4-1-2-2c-.8 1.2-1.8 2-3 2s-2.2-.8-3-2z"/></svg></a>
+    <button type="button" class="icone-botao" id="compartilhar" aria-label="Compartilhar"><svg class="traco" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg></button>
+  </div>
+</section>
+
+<!-- Fica aqui de propósito: o player acima aparece sem esperar por este arquivo -->
+<link rel="stylesheet" href="css/style.css">
+
+<!-- 2. THE ORIGIN -->
+<section class="origem" id="origem" aria-labelledby="titulo-origem">
+  <div class="bloco">
+    <header class="capitulo">
+      <p class="rotulo">Capítulo 01</p>
+      <h2 id="titulo-origem" lang="en">The Origin</h2>
+      <p class="subtitulo" lang="en">From personal experience to creative investigation.</p>
+      <span class="filete" aria-hidden="true"></span>
+    </header>
+    <article class="parte aberta">
+      <h3 class="parte-titulo" lang="en"><span class="num">1.1</span><span class="nome">Personal Connection with Sound</span></h3>
+      <p class="parte-frase" lang="en">I add noise to find silence.</p>
+      <div class="parte-texto" id="texto-1-1">
+        <p>O ponto de partida deste projeto foi o tema proposto pela faculdade: <em>White Noise — The Individual and the Collective</em>. Ao refletir sobre essa temática, procurei estabelecer uma conexão com minhas próprias experiências, buscando uma interpretação que tivesse significado pessoal.</p>
+        <p>Por ser uma pessoa ansiosa, o som está frequentemente presente em minha rotina como uma forma de conforto e tranquilidade. Sons como a chuva, o funcionamento constante de um ventilador ou uma composição de piano me acompanham em momentos de descanso, ajudando-me a desacelerar e a adormecer.</p>
+        <p>Essa relação apresenta uma aparente contradição: a utilização do som como meio de encontrar o silêncio. Não necessariamente um silêncio acústico, caracterizado pela ausência de sons, mas uma sensação de silêncio interior.</p>
+        <blockquote lang="en">I add noise to find silence.</blockquote>
+        <p>Essa experiência pessoal despertou meu interesse em investigar o som para além de sua dimensão auditiva, considerando também sua capacidade de influenciar nossas sensações e emoções.</p>
+        <p>A relação entre música e emoção é objeto de investigação em diferentes áreas do conhecimento. Juslin e Västfjäll (2008) discutem como as experiências emocionais provocadas pela música podem surgir através de diferentes mecanismos psicológicos, demonstrando a complexidade da relação entre aquilo que ouvimos e aquilo que sentimos.</p>
+        <p>Entretanto, trabalhar diretamente com os sons do meu cotidiano parecia uma interpretação demasiado literal do tema. Buscando ampliar essa investigação, procurei uma linguagem sonora que apresentasse maior diversidade, intensidade e riqueza expressiva.</p>
+      </div>
+    </article>
+    <article class="parte">
+      <h3 class="parte-titulo" lang="en"><span class="num">1.2</span><span class="nome">Understanding White Noise</span></h3>
+      <div class="parte-texto" id="texto-1-2">
+        <p>Do ponto de vista científico, o ruído branco é caracterizado por uma densidade espectral de potência constante. Isso significa que, dentro da faixa de frequências considerada, intervalos de frequência de mesma largura apresentam a mesma potência média. Sua denominação estabelece uma analogia com a luz branca, associada à combinação de diferentes componentes do espectro luminoso (IEEE Technology Navigator, s.d.).</p>
+        <p>Quando reproduzido como som audível, o ruído branco é geralmente percebido como uma sonoridade uniforme, apesar da diversidade de frequências que o constituem.</p>
+        <p>É importante distinguir essa definição científica da utilização cotidiana do termo. Sons como a chuva, o ventilador e o piano não correspondem necessariamente às características acústicas do ruído branco. Entretanto, em minha experiência pessoal, esses sons podem desempenhar uma função semelhante enquanto elementos sonoros de fundo, proporcionando uma sensação de continuidade e conforto.</p>
+        <p>Para o desenvolvimento deste projeto, meu interesse não estava em reproduzir literalmente as propriedades acústicas do ruído branco, mas em explorar uma interpretação conceitual de sua estrutura: a coexistência de diferentes elementos que, quando reunidos, são percebidos como um todo.</p>
+        <p>Essa interpretação tornou-se o ponto de partida para uma investigação sobre as relações entre diversidade e unidade, individualidade e coletividade.</p>
+      </div>
+    </article>
+    <article class="parte">
+      <h3 class="parte-titulo" lang="en"><span class="num">1.3</span><span class="nome">The Individual and the Collective</span></h3>
+      <p class="parte-frase" lang="en">Many becoming one.</p>
+      <div class="parte-texto" id="texto-1-3">
+        <p>A relação entre o individual e o coletivo tornou-se um dos principais fundamentos conceituais do projeto.</p>
+        <p>A partir da estrutura do ruído branco, comecei a refletir sobre como elementos distintos podem coexistir e contribuir para a construção de uma experiência unificada.</p>
+        <p>Essa reflexão despertou meu interesse pela relação entre a identidade de cada componente e o resultado produzido pelo conjunto. O coletivo não é necessariamente construído pela eliminação das diferenças individuais, mas pode surgir precisamente da interação entre elas.</p>
+        <blockquote lang="en">Many becoming one.</blockquote>
+        <p>Dentro dessa perspectiva, comecei a buscar uma referência que materializasse essa relação de maneira mais expressiva. Foi então que cheguei ao universo da orquestra.</p>
+        <p>Diferentemente do ruído branco, cuja distribuição espectral apresenta características específicas, a música orquestral é construída através da organização intencional de diferentes elementos sonoros. A relação entre os dois universos, portanto, não é estabelecida por uma equivalência acústica, mas por uma associação conceitual: a formação de um todo a partir de múltiplos componentes.</p>
+        <p>A orquestra tornou-se uma representação dessa coexistência, na qual diferentes identidades sonoras contribuem para a construção de uma experiência coletiva.</p>
+      </div>
+    </article>
+    <article class="parte">
+      <h3 class="parte-titulo" lang="en"><span class="num">1.4</span><span class="nome">The Orchestra</span></h3>
+      <p class="parte-frase" lang="en">The individual within the collective.</p>
+      <div class="parte-texto" id="texto-1-4">
+        <p>Inicialmente, meu interesse pela orquestra surgiu de sua grandiosidade visual, de sua elegância, de seu brilho e da presença de diferentes instrumentos reunidos em um mesmo espaço.</p>
+        <p>Por não possuir inicialmente um conhecimento aprofundado desse universo, minha primeira aproximação foi essencialmente intuitiva e visual. Entretanto, à medida que comecei a desenvolver a pesquisa e a ouvir diferentes composições, percebi que essa grandiosidade não estava limitada àquilo que podia ser visto.</p>
+        <p>Existia também uma dimensão emocional: uma sensação de intensidade, riqueza e plenitude provocada pela experiência sonora.</p>
+        <p>A orquestra sinfônica é tradicionalmente organizada em quatro grandes famílias instrumentais: cordas, madeiras, metais e percussão. Cada família reúne instrumentos com diferentes características acústicas, possibilidades expressivas, extensões sonoras e timbres (Morgan-Ellis, 2020).</p>
+        <p>Essas diferenças permitem a construção de uma ampla variedade de texturas, intensidades e combinações sonoras.</p>
+        <p>Cada músico contribui com sua interpretação individual, enquanto cada instrumento desempenha uma função dentro de uma estrutura musical maior. A interação entre essas diferentes vozes permite que melodias, acompanhamentos, ritmos e contrastes coexistam dentro de uma mesma composição.</p>
+        <p>A orquestra tornou-se, assim, uma representação da relação entre o individual e o coletivo.</p>
+        <blockquote lang="en">The individual within the collective.</blockquote>
+        <p>Durante o desenvolvimento da pesquisa, entretanto, deparei-me com um questionamento: como explorar um universo tão amplo e complexo sem abordá-lo superficialmente?</p>
+        <p>A diversidade de instrumentos, composições, estruturas e possibilidades sonoras tornava difícil delimitar o objeto de estudo. Trabalhar exclusivamente com uma composição musical também parecia insuficiente para representar toda essa riqueza.</p>
+        <p>Foi a partir dessa reflexão que direcionei minha atenção para aquilo que todas as orquestras produzem, independentemente de suas particularidades: o som.</p>
+      </div>
+    </article>
+    <article class="parte">
+      <h3 class="parte-titulo" lang="en"><span class="num">1.5</span><span class="nome">The Body of Sound</span></h3>
+      <p class="parte-frase" lang="en">Making the invisible visible.</p>
+      <div class="parte-texto" id="texto-1-5">
+        <p>Ao direcionar a investigação para o som, comecei a pesquisar os elementos que participam da construção e da organização da música.</p>
+        <p>A teoria musical identifica diferentes componentes que permitem compreender a estrutura de uma composição, entre eles a pulsação, o andamento, o ritmo, a melodia, a harmonia, a textura, o timbre e a dinâmica (The Open University, s.d.).</p>
+        <p>Esses elementos desempenham funções distintas e estabelecem relações que se desenvolvem ao longo do tempo. A melodia pode construir uma sensação de direção; o ritmo organiza acontecimentos sonoros temporalmente; a dinâmica introduz variações de intensidade; enquanto a textura musical permite compreender as relações entre diferentes vozes e camadas.</p>
+        <p>A combinação e a transformação desses componentes também possibilitam a criação de contrastes dentro de uma composição (University of Puget Sound, s.d.).</p>
+        <p>A partir dessa pesquisa, comecei a compreender a música como uma estrutura constituída por diferentes elementos que se relacionam, se sobrepõem, se repetem e se transformam.</p>
+        <p>Essa interpretação deu origem àquilo que, dentro deste projeto, denomino <em>o corpo da música</em>: uma estrutura invisível e dinâmica, construída pela interação de diferentes componentes sonoros.</p>
+        <p>A expressão não pretende estabelecer uma nova definição musical, mas desenvolver uma linguagem conceitual que permita investigar a música através do design.</p>
+        <p>Assim como um corpo físico possui estrutura, proporção, movimento e diferentes relações entre suas partes, comecei a imaginar a música como um corpo que também apresenta organização, continuidade, intensidade, contrastes e transformações.</p>
+        <p>A possibilidade de atribuir uma forma física a essa estrutura tornou-se o centro da investigação. Linhas e curvas foram minhas primeiras associações visuais, uma percepção intuitiva que se consolidou à medida que a pesquisa musical avançou.</p>
+        <p>Passei, então, a questionar como os elementos sonoros poderiam ser interpretados através de uma linguagem visual e material. Como a melodia poderia adquirir uma forma? Como o ritmo poderia ser percebido através da repetição? Como as variações de intensidade poderiam ser representadas através do volume? Como diferentes camadas sonoras poderiam coexistir em uma mesma superfície?</p>
+        <p>Dessa maneira, o projeto evoluiu de uma experiência pessoal com o som para uma investigação sobre sua materialização.</p>
+        <p>Mais do que representar uma orquestra ou ilustrar uma composição musical, a proposta passou a explorar como algo invisível pode adquirir forma, textura, volume e presença física através do design.</p>
+        <blockquote lang="en">Making the invisible visible.</blockquote>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 3. CONTATO DA CRIADORA: trocar os textos entre colchetes, inclusive nos endereços (href) -->
+<section class="contato" id="contato" aria-labelledby="titulo-contato">
+  <div class="bloco">
+    <div class="criadora">
+      <p class="rotulo">Criadora</p>
+      <h2 id="titulo-contato">[NOME DA CRIADORA]</h2>
+      <p>[UMA FRASE SOBRE ELA — curso, faculdade, o que cria]</p>
+    </div>
+    <ul class="links">
+      <li><a href="https://instagram.com/[perfil]" target="_blank" rel="noopener">
+        <span class="circulo"><svg class="traco" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/></svg></span>
+        <span class="dados"><span class="rotulo">Instagram</span><span class="valor">[@PERFIL]</span></span>
+        <svg class="traco seta" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8.5 7H17v8.5"/></svg></a></li>
+      <li><a href="mailto:[EMAIL]">
+        <span class="circulo"><svg class="traco" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7.5l8 6 8-6"/></svg></span>
+        <span class="dados"><span class="rotulo">E-mail</span><span class="valor">[EMAIL]</span></span>
+        <svg class="traco seta" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8.5 7H17v8.5"/></svg></a></li>
+      <li><a href="https://wa.me/[número]" target="_blank" rel="noopener">
+        <span class="circulo"><svg class="traco" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-3.9 15L4 20l1-4.1A8 8 0 0 1 12 4z"/></svg></span>
+        <span class="dados"><span class="rotulo">WhatsApp</span><span class="valor">[TELEFONE]</span></span>
+        <svg class="traco seta" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8.5 7H17v8.5"/></svg></a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<!-- 4. RODAPÉ -->
+<footer class="rodape">
+  <div class="bloco">
+    <p class="credito">Música: <em>Tocata (O Trenzinho do Caipira)</em>, de Heitor Villa-Lobos — Orquestra Sinfônica Brasileira, regência de Roberto Minczuk, 2015.</p>
+    <p>Desenho da música: interpretação artística baseada na escuta; não é transcrição musical exata.</p>
+  </div>
+</footer>
+
+<!-- 5. MINI PLAYER -->
+<div class="mini" role="region" aria-label="Mini player">
+  <div class="mini-linha">
+    <span class="mini-icone"><svg class="traco" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+    <div class="mini-info so-computador"><p>O Trenzinho do Caipira</p><p>Heitor Villa-Lobos · Orquestra Sinfônica Brasileira</p></div>
+    <span class="mini-desenho f1" data-desenho aria-hidden="true"><span class="camada fantasma"></span><span class="camada tocada"></span></span>
+    <span class="mini-tempo" data-decorrido>0:00</span>
+    <button type="button" class="tocar" data-tocar aria-label="Tocar"><svg class="i-tocar" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg><svg class="i-pausar" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+  </div>
+</div>
+
+</body>
+</html>
